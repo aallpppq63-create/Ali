@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تطبيق الصرفيات</title>
+
+<style>
+body{font-family:Tahoma;background:#f5f5f5;padding:15px}
+h2{text-align:center}
+.box{background:#fff;padding:15px;border-radius:12px;margin-bottom:15px;box-shadow:0 0 5px #ddd}
+input,button,select{width:100%;padding:10px;margin-top:8px}
+button{background:#2e86de;color:#fff;border:none;border-radius:8px}
+.nav button{width:49%}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border:1px solid #ccc;padding:6px;text-align:center}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<!-- تسجيل الدخول -->
+<div id="login" class="box">
+  <h2>تسجيل الدخول</h2>
+  <input type="password" id="code" placeholder="ادخل الرمز">
+  <button onclick="login()">دخول</button>
+</div>
+
+<!-- التطبيق -->
+<div id="app" class="hidden">
+
+<div class="nav box">
+  <button onclick="showPage('add')">المصروفات</button>
+  <button onclick="showPage('list')">جميع المواد</button>
+</div>
+
+<!-- صفحة إضافة صرف -->
+<div id="add" class="box">
+  <h2>إضافة مصروف</h2>
+  <input id="name" placeholder="اسم المادة المصروفة">
+  <input id="amount" type="number" placeholder="المبلغ">
+  <input id="date" type="date">
+  <input id="note" placeholder="ملاحظة">
+  <button onclick="addExpense()">حفظ</button>
+</div>
+
+<!-- صفحة العرض -->
+<div id="list" class="box hidden">
+  <h2>جميع المصروفات</h2>
+
+  <select id="monthSelect" onchange="loadData()"></select>
+
+  <table>
+    <thead>
+      <tr>
+        <th>المادة</th>
+        <th>المبلغ</th>
+        <th>التاريخ</th>
+        <th>ملاحظة</th>
+      </tr>
+    </thead>
+    <tbody id="data"></tbody>
+  </table>
+
+  <h3 id="total"></h3>
+</div>
+
+</div>
+
+<script>
+const PASSWORD = "Ali1";
+const KEY = "expenses_all";
+
+function login(){
+  if(code.value === PASSWORD){
+    loginDiv.style.display="none";
+    app.classList.remove("hidden");
+    updateMonths();
+  }else alert("الرمز خطأ");
+}
+
+function showPage(p){
+  add.classList.add("hidden");
+  list.classList.add("hidden");
+  document.getElementById(p).classList.remove("hidden");
+  if(p==="list") updateMonths();
+}
+
+function addExpense(){
+  let all = JSON.parse(localStorage.getItem(KEY)) || [];
+  let d = new Date(date.value);
+  let monthKey = d.getFullYear()+"-"+(d.getMonth()+1);
+
+  all.push({
+    name:name.value,
+    amount:Number(amount.value),
+    date:date.value,
+    note:note.value,
+    month:monthKey
+  });
+
+  localStorage.setItem(KEY, JSON.stringify(all));
+  alert("تم الحفظ ✅");
+  name.value=amount.value=date.value=note.value="";
+}
+
+function updateMonths(){
+  let all = JSON.parse(localStorage.getItem(KEY)) || [];
+  let months = [...new Set(all.map(e=>e.month))];
+
+  monthSelect.innerHTML="";
+  months.forEach(m=>{
+    let o=document.createElement("option");
+    o.value=m; o.textContent=m;
+    monthSelect.appendChild(o);
+  });
+
+  loadData();
+}
+
+function loadData(){
+  let all = JSON.parse(localStorage.getItem(KEY)) || [];
+  let m = monthSelect.value;
+  let sum=0, rows="";
+
+  all.filter(e=>e.month===m).forEach(e=>{
+    rows+=`<tr>
+      <td>${e.name}</td>
+      <td>${e.amount}</td>
+      <td>${e.date}</td>
+      <td>${e.note}</td>
+    </tr>`;
+    sum+=e.amount;
+  });
+
+  data.innerHTML=rows;
+  total.innerHTML="المجموع: "+sum;
+}
+</script>
+
+</body>
+</html>
